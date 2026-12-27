@@ -1,0 +1,18 @@
+ticks 100000
+game_type 2
+map The Pass
+game_seed 7
+crt_seed 1
+start_positions fixed
+mapping 0
+line_of_sight 0
+player0.controller human
+player0.side ARM
+player0.metal 900000
+player0.energy 900000
+player1.controller human
+player1.side CORE
+player1.metal 900000
+player1.energy 900000
+spawn 5 0 ARMCK 300 300
+spawn 5 1 CORCK 900 900

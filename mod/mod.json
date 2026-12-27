@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "name": "Veterans",
+  "version": "0.1",
+  "requires": {"layout": 1, "hooks": 1, "client_lua": 1},
+  "parts": [
+    {"kind": "module", "digest": "a77c1791b71c8458a53f43ca6bb0b9a6955ac89eb6f604622fb18afef1106beb", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
+    {"kind": "lua", "digest": "ab2553e0b5799e76eba74a7291ca8b24a80911763a4c9af786d33845fdf26404", "name": "ranks.lua", "synced": false}
+  ],
+  "hooks": [
+    {"hook": "GameFrame", "part": "ranks.wasm", "export": "on_frame"},
+    {"hook": "UnitCreated", "part": "ranks.wasm", "export": "on_created"},
+    {"hook": "UnitDestroyed", "part": "ranks.wasm", "export": "on_created"},
+    {"hook": "UnitFinished", "part": "ranks.wasm", "export": "on_finished"},
+    {"hook": "DamageAmount", "part": "ranks.wasm", "export": "on_damage"},
+    {"hook": "VeterancyLevel", "part": "ranks.wasm", "export": "on_level"}
+  ],
+  "sends": [2, 256, 364],
+  "store": 49152
+}
