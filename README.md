@@ -1,7 +1,12 @@
 # Veterans
 
 A mod for Total Annihilation, played with [btm](https://github.com/ozgb/btm) 0.5.1 or later: units earn ranks for their kills, shown as
-chevrons, and a rank brings a better weapon that you can see. Everyone in a match needs the same version. It holds none of the game's files.
+chevrons, and a rank brings a better weapon that you can see.
+
+You need your own copy of Total Annihilation, and everyone in a match needs the same version of the mod. It holds none of the game's files.
+
+- With [btm-lobby](https://github.com/ozgb/btm-lobby): find "Veterans" under Mods and add it to the room.
+- By hand: load the `mod/` folder as btm's [user guide](https://github.com/ozgb/btm/blob/v0.5.1/USER_GUIDE.md#loading-a-mod) says, with `--mod-set`.
 
 | Rank | Kills | Buildings, for a construction unit | Bonus |
 | --- | --- | --- | --- |
@@ -25,7 +30,7 @@ Damage of a shot, plain and at each rank:
 (Annihilator, Bertha) have no better weapon: those units do +12, +24 and +36% damage. The ranks replace the game's own hidden bonus every 5
 kills, though the bar at the bottom still has its word "Veteran".
 
-It goes with other mods. With Factory roulette, which needs to be 0.12.0 or later as older ones have these ranks themselves, load this one last.
+It goes with other mods. With [Factory roulette](https://github.com/HectorBailey/btm-factory-roulette), which needs to be 0.12.0 or later as older ones have these ranks themselves, load this one last.
 
 ## How it works
 
@@ -34,6 +39,6 @@ It goes with other mods. With Factory roulette, which needs to be 0.12.0 or late
 - `ladders.py` writes the weapons (`mod/weapons/veterans.tdf`, IDs the game doesn't use) and which takes the place of which.
 - `mod/ranks.lua` draws the chevrons. It counts what builders finish by watching them, so helpers on one building may show a rank early.
 
-`build.sh` needs LLVM 22, wasm-tools 1.262.0, uv, a btm checkout and `../btm-factory-roulette` (its reader of the game's files). `./play.sh --fullscreen`
+`build.sh` needs LLVM 22, wasm-tools 1.262.0, uv, a btm checkout and a reader of the game's files that is only on the author's machine. `./play.sh --fullscreen`
 builds the mod and starts btm. `tests/run.sh` plays a match with no window: `LUA=ladder SCENARIO=net` says each rank's weapon and hits,
 `LUA=builder SCENARIO=builder FRAMES=24000` the build times. `tests/two_players.sh` looks for desyncs.

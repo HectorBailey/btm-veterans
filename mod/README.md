@@ -1,0 +1,33 @@
+# Veterans
+
+A mod for Total Annihilation, played with [btm](https://github.com/ozgb/btm) 0.5.1 or later: units earn ranks for their kills, shown as
+chevrons, and a rank brings a better weapon that you can see.
+
+You need your own copy of Total Annihilation, and everyone in a match needs the same version of the mod. It holds none of the game's files.
+
+- With [btm-lobby](https://github.com/ozgb/btm-lobby): find "Veterans" under Mods and add it to the room.
+- By hand: load the `mod/` folder as btm's [user guide](https://github.com/ozgb/btm/blob/v0.5.1/USER_GUIDE.md#loading-a-mod) says, with `--mod-set`.
+
+| Rank | Kills | Buildings, for a construction unit | Bonus |
+| --- | --- | --- | --- |
+| Veteran | 3 | 5 | a better weapon, +8% armour; +12% build speed |
+| Elite | 8 | 12 | a better one, +16% armour, +14% fire rate; +24% build speed |
+| Heroic | 15 | 25 | the best, +24% armour, +32% fire rate, repairs itself; +36% build speed |
+
+Damage of a shot, plain and at each rank:
+
+| | Plain | Veteran | Elite | Heroic |
+| --- | --- | --- | --- | --- |
+| Thud, Hammer | 80, 85 | 110 | 200 | 360, a Guardian's |
+| Bulldog, Reaper, artillery | 130 to 147 | 200 | 300 | 450 |
+| Guardian, Punisher | 360, 320 | 450 | 650 | 1000, bursting as a Bertha's |
+| Light laser tower | 60, red | 85, lime | 135, green | 220, blue |
+| Heavy laser tower | 180, green | 250, pale green | 360, blue | 550, white and blue |
+| Peewee, Flash | 8 | 12 | 18 | 28 |
+| Rocko, Storm | 105, 100 | 150 | 240 | 400 |
+
+`ladders.py` has them all. Range stays the unit's own. Torpedoes, bombs, flames, flak, vertical rockets, the D-gun and the biggest guns
+(Annihilator, Bertha) have no better weapon: those units do +12, +24 and +36% damage. The ranks replace the game's own hidden bonus every 5
+kills, though the bar at the bottom still has its word "Veteran".
+
+It goes with other mods. With [Factory roulette](https://github.com/HectorBailey/btm-factory-roulette), which needs to be 0.12.0 or later as older ones have these ranks themselves, load this one last.

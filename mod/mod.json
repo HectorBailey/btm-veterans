@@ -2,6 +2,7 @@
   "format": 1,
   "name": "Veterans",
   "version": "0.2",
+  "readme": "README.md",
   "requires": {"layout": 1, "hooks": 1, "client_lua": 1},
   "parts": [
     {"kind": "module", "digest": "32975b382d30b362b02677a584182568a26a6a127a17d030ebd87fff914632ab", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
