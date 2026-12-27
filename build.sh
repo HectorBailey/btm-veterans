@@ -10,6 +10,7 @@ export WASM_TOOLS
 STORE=${STORE:-$HOME/.local/share/btm/store}
 mkdir -p work
 uv run -q --no-project python ladders.py
+uv run -q --no-project python dink.py
 cat work/ladders.lua panel.lua > mod/ranks.lua
 "$LLVM/clang" --target=wasm32-unknown-unknown -mcpu=mvp -msign-ext -mmutable-globals -O2 -fPIC -fvisibility=hidden -ffreestanding -fno-builtin -nostdlib \
   -Wall -Wextra -Werror -Wno-int-to-pointer-cast -Wno-pointer-to-int-cast -c ranks.c -o work/ranks.o

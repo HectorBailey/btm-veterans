@@ -110,7 +110,7 @@ local function nearest(rgb)
   end
   return found
 end
-local GREY, CREAM, DARK = 83, nearest({232, 226, 176}), nearest({20, 22, 14})
+local GREY, WHITE, GOLD, CREAM, DARK = 83, 255, nearest({255, 200, 40}), nearest({232, 226, 176}), nearest({20, 22, 14})
 
 -- The panel font, which Draw.text writes in.
 local console = Client.file("fonts/console.fnt")
@@ -157,28 +157,82 @@ local function watch_builders(u)
   end
 end
 
-local function chevrons(x, y, rank)
+local function chevrons(x, y, rank, color)
   for r = 0, rank - 1 do
     local top = y - r * 4
     for i = 0, 4 do
       for _, at in ipairs({x - 1 - i, x + i}) do Draw.rect(at, top + i - 1, at + 1, top + i + 3, DARK) end
     end
     for i = 0, 3 do
-      for _, at in ipairs({x - 1 - i, x + i}) do Draw.rect(at, top + i, at + 1, top + i + 2, CREAM) end
+      for _, at in ipairs({x - 1 - i, x + i}) do Draw.rect(at, top + i, at + 1, top + i + 2, color or CREAM) end
     end
   end
+end
+
+-- ---- a new rank: rings run out from under the unit, its rank rises over it, its chevrons blink, and one of the player's own makes a dink
+
+local RINGS_MS, WORD_MS, BLINK_MS = 900, 2000, 120
+local ranks, risen = {}, {}  -- by unit in sight: its rank in the last frame, and when it got a new one
+
+-- Only a unit that was in sight before: one that comes into sight with a rank has had it for a while.
+local function watch_ranks(u)
+  local now, time, best, at = {}, Client.time(), 0, nil
+  for i = 1, u.n do
+    local id = u.id[i]
+    now[id] = u.building[i] and 0 or rankOf(id, u.kills[i])
+    if ranks[id] and now[id] > ranks[id] then
+      risen[id] = time
+      if u.own[i] and now[id] > best then best, at = now[id], i end
+    end
+  end
+  if at then Client.sound(("veterans/dink%d.wav"):format(best), 0.7, u.x[at], u.z[at]) end  -- one, however many rise at once
+  for id, at in pairs(risen) do
+    if not now[id] or now[id] == 0 or time - at >= WORD_MS then risen[id] = nil end
+  end
+  ranks = now
+end
+
+Client.on("drawground", function()
+  if not next(risen) then return end
+  local u, time = View.units({"id", "type", "x", "y", "z"}), Client.time()
+  for i = 1, u.n do
+    local since = risen[u.id[i]] and time - risen[u.id[i]]
+    local x, y = UI.toScreen(u.x[i], u.y[i], u.z[i])
+    if since and since < RINGS_MS and x then
+      local d = UnitDefs[u.type[i]]
+      local from = 8 * math.max(d.footprintX, d.footprintZ)
+      for ring = 0, 2 do
+        local part = (since - ring * 150) / (RINGS_MS - 300)
+        if part >= 0 and part <= 1 then
+          local r = math.floor(from + 44 * part)
+          Draw.circle(math.floor(x), math.floor(y), r, ring == 0 and WHITE or GOLD)
+          Draw.circle(math.floor(x), math.floor(y), r + 1, GOLD)
+        end
+      end
+    end
+  end
+end)
+
+local function drawRisen(x, y, rank, since)
+  local text = RANKS[rank]
+  local left, top = x - consoleWidth(text) // 2, y - 18 - 22 * math.min(since, 1200) // 1200
+  for _, by in ipairs({{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) do Draw.text(left + by[1], top + by[2], text, DARK) end
+  Draw.text(left, top, text, since < 1200 and since // BLINK_MS % 2 == 0 and WHITE or GOLD)
 end
 
 -- Over the units, at the corner of the ground each stands on.
 Client.on("draw", function()
   local u = View.units({"id", "type", "own", "x", "y", "z", "kills", "building"})
   watch_builders(u)
+  watch_ranks(u)
+  local time = Client.time()
   for i = 1, u.n do
     local rank = u.building[i] and 0 or rankOf(u.id[i], u.kills[i])
     if rank > 0 then
       local x, y = UI.toScreen(u.x[i], u.y[i], u.z[i])
-      local d = UnitDefs[u.type[i]]
-      if x then chevrons(math.floor(x) + 8 * d.footprintX, math.floor(y) - 8 * d.footprintZ, rank) end
+      local d, since = UnitDefs[u.type[i]], risen[u.id[i]] and time - risen[u.id[i]]
+      if x then chevrons(math.floor(x) + 8 * d.footprintX, math.floor(y) - 8 * d.footprintZ, rank, since and since // BLINK_MS % 2 == 0 and WHITE) end
+      if x and since then drawRisen(math.floor(x), math.floor(y) - 8 * d.footprintZ, rank, since) end
     end
   end
 end)

@@ -1,13 +1,16 @@
 {
   "format": 1,
   "name": "Veterans",
-  "version": "0.3",
+  "version": "0.4",
   "readme": "README.md",
   "requires": {"layout": 1, "hooks": 1, "client_lua": 1},
   "parts": [
     {"kind": "module", "digest": "bc948918d0888454fe4d6554556f2658e6c9abc1affa15f0f11a9c3f2df6c1a1", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
-    {"kind": "lua", "digest": "53e510b7cc519c5ad5567b39a2e227b0c81fdd565d4d39fcc56d21ca3cd613c2", "name": "ranks.lua", "synced": false},
-    {"kind": "data", "digest": "7785dab61b83c299276b93e8352036b0091e869b2b2f6015ef523995385c32f2", "path": "weapons/veterans.tdf"}
+    {"kind": "lua", "digest": "2987fec9e52ca495b70bddb34f4d1c55a4056c568c5c982c32888ae1df7268a7", "name": "ranks.lua", "synced": false},
+    {"kind": "data", "digest": "7785dab61b83c299276b93e8352036b0091e869b2b2f6015ef523995385c32f2", "path": "weapons/veterans.tdf"},
+    {"kind": "data", "digest": "713e8ac5e32291ad4543118a154a2aeaaf3736491f4c7e76895f8ee9cefd03ed", "path": "veterans/dink1.wav", "synced": false},
+    {"kind": "data", "digest": "15c46cf90cadf572e1ce795efff374330924816232bdcc9ced34f8ef3a3b7125", "path": "veterans/dink2.wav", "synced": false},
+    {"kind": "data", "digest": "dff62012e2af261ff8858ade20f6f0d5b792c0654c1fa3f7e29e49ac800aa0ed", "path": "veterans/dink3.wav", "synced": false}
   ],
   "hooks": [
     {"hook": "GameFrame", "part": "ranks.wasm", "export": "on_frame"},

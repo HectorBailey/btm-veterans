@@ -14,7 +14,7 @@ You need your own copy of Total Annihilation, and everyone in a match needs the 
 | Elite | 8 | 12 | a better one, +16% armour, +14% fire rate, repairs faster; +24% build speed |
 | Heroic | 15 | 25 | the best, +24% armour, +32% fire rate, repairs fastest; +36% build speed |
 
-A new rank also makes the unit whole again, but not a Commander. Point at a unit of yours with a rank to see what the rank gives it, in the bar at the bottom.
+A new rank also makes the unit whole again, but not a Commander. Rings and the rank's name show it, with a dink for your own. Point at a unit of yours with a rank to see what the rank gives it, in the bar at the bottom.
 
 Damage of a shot, plain and at each rank:
 
@@ -38,6 +38,7 @@ It goes with other mods. With [Factory roulette](https://github.com/HectorBailey
 - `ranks.c` is the match's half. When a veteran's shot leaves its gun (btm's `ProjectileCreated`), a better weapon's shot is spawned in its
   place and gets its path, target and owner; then the unit's own ends. So the unit aims, and pays, as ever.
 - `ladders.py` writes the weapons (`mod/weapons/veterans.tdf`, IDs the game doesn't use) and which takes the place of which.
+- `dink.py` makes the sounds of a new rank.
 - `panel.lua` draws the chevrons and the stats. It counts what builders finish by watching them, so helpers on one building may show a rank early.
 
 `build.sh` needs LLVM 22, wasm-tools 1.262.0, uv, a btm checkout and a reader of the game's files that is only on the author's machine. `./play.sh --fullscreen`

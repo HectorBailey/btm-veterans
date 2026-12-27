@@ -14,7 +14,7 @@ You need your own copy of Total Annihilation, and everyone in a match needs the 
 | Elite | 8 | 12 | a better one, +16% armour, +14% fire rate, repairs faster; +24% build speed |
 | Heroic | 15 | 25 | the best, +24% armour, +32% fire rate, repairs fastest; +36% build speed |
 
-A new rank also makes the unit whole again, but not a Commander. Point at a unit of yours with a rank to see what the rank gives it, in the bar at the bottom.
+A new rank also makes the unit whole again, but not a Commander. Rings and the rank's name show it, with a dink for your own. Point at a unit of yours with a rank to see what the rank gives it, in the bar at the bottom.
 
 Damage of a shot, plain and at each rank:
 
