@@ -138,6 +138,10 @@ if __name__ == "__main__":
         used |= set(rungs)
         for n in names.split():
             steps[int(game[n]["id"])] = tuple(ids[r] for r in rungs)
+    most = lambda d: max(int(v) for v in d.values()) if isinstance(d, dict) else int(d)
+    rows = {int(game[n]["id"]): [most(game[n]["damage"]), *(most(weapons[r][1]) for r in rungs)] for rungs, names in LADDERS.items() for n in names.split()}
+    Path("work/ladders.lua").write_text("-- Made from ladders.py: by a weapon's ID, its damage and that of the ones which take its place at each rank. For a missile, that to aircraft.\nlocal DAMAGE = {\n"
+                                        + "".join("  [%d] = {[0] = %d, %d, %d, %d},\n" % (i, *r) for i, r in sorted(rows.items())) + "}\n\n")
     assert used == set(weapons), set(weapons) - used
     Path("work/ladders.h").write_text("// Made from ladders.py: don't change it here. By a weapon's ID, the ones that take its place at each rank.\nstatic const u8 LADDER[256][RANKS] = {\n"
                                       + "".join("  [%d] = {%d, %d, %d},\n" % (i, *s) for i, s in sorted(steps.items())) + "};\n")

@@ -10,9 +10,11 @@ You need your own copy of Total Annihilation, and everyone in a match needs the 
 
 | Rank | Kills | Buildings, for a construction unit | Bonus |
 | --- | --- | --- | --- |
-| Veteran | 3 | 5 | a better weapon, +8% armour; +12% build speed |
-| Elite | 8 | 12 | a better one, +16% armour, +14% fire rate; +24% build speed |
-| Heroic | 15 | 25 | the best, +24% armour, +32% fire rate, repairs itself; +36% build speed |
+| Veteran | 3 | 5 | a better weapon, +8% armour, repairs itself; +12% build speed |
+| Elite | 8 | 12 | a better one, +16% armour, +14% fire rate, repairs faster; +24% build speed |
+| Heroic | 15 | 25 | the best, +24% armour, +32% fire rate, repairs fastest; +36% build speed |
+
+A new rank also makes the unit whole again, but not a Commander. Point at a unit of yours with a rank to see what the rank gives it, in the bar at the bottom.
 
 Damage of a shot, plain and at each rank:
 
@@ -27,7 +29,6 @@ Damage of a shot, plain and at each rank:
 | Rocko, Storm | 105, 100 | 150 | 240 | 400 |
 
 `ladders.py` has them all. Range stays the unit's own. Torpedoes, bombs, flames, flak, vertical rockets, the D-gun and the biggest guns
-(Annihilator, Bertha) have no better weapon: those units do +12, +24 and +36% damage. The ranks replace the game's own hidden bonus every 5
-kills, though the bar at the bottom still has its word "Veteran".
+(Annihilator, Bertha) have no better weapon: those units do +12, +24 and +36% damage. The ranks replace the game's own hidden bonus every 5 kills.
 
-It goes with other mods. With [Factory roulette](https://github.com/HectorBailey/btm-factory-roulette), which needs to be 0.12.0 or later as older ones have these ranks themselves, load this one last.
+It goes with other mods. With [Factory roulette](https://github.com/HectorBailey/btm-factory-roulette), which needs to be 0.12.0 or later as older ones have these ranks themselves, load this one last: the bar then shows what was rolled and what the rank gives in turn.

@@ -53,8 +53,8 @@ typedef struct {
   i32 spare;
 } Change;
 enum { CHANGES = 256 };  // the game has room for 300 shots
-enum { NUMBERS = 6144, BUILT_AT = 0, LEFT_AT = 4 * NUMBERS, CHANGES_AT = 8 * NUMBERS, STORE = CHANGES_AT + CHANGES * sizeof(Change) };
-_Static_assert(sizeof(Change) == 64 && STORE == 65536, "mod.json has the store's size");
+enum { NUMBERS = 6144, BUILT_AT = 0, LEFT_AT = 4 * NUMBERS, SEEN_AT = 8 * NUMBERS, CHANGES_AT = 12 * NUMBERS, STORE = CHANGES_AT + CHANGES * sizeof(Change) };
+_Static_assert(sizeof(Change) == 64 && STORE == 90112, "mod.json has the store's size");
 static u32 word(i32 at, i32 unit) { return unit > 0 && unit < NUMBERS ? r32(Store(Self()) + (u32)at + 4 * (u32)unit) : 0; }
 static void set_word(i32 at, i32 unit, u32 v) {
   if (unit > 0 && unit < NUMBERS) StoreWrite(at + 4 * unit, &v, 4);
@@ -69,7 +69,7 @@ static i32 is_named(u32 def, const char *name) {
     if (!c) return 1;
   }
 }
-// The construction units, which rank by what they finish. mod/ranks.lua has the same list.
+// The construction units, which rank by what they finish. panel.lua has the same list.
 enum { BUILDERS = 20 };
 static const char BUILDER[BUILDERS][10] = {"ARMCK", "ARMCV", "ARMCA", "ARMCS", "ARMCH", "ARMCSA", "ARMACK", "ARMACV", "ARMACA", "ARMACSUB",
   "CORCK", "CORCV", "CORCA", "CORCS", "CORCH", "CORCSA", "CORACK", "CORACV", "CORACA", "CORACSUB"};
@@ -81,11 +81,11 @@ static i32 is_builder(u32 u) {
   return 0;
 }
 
-// ---- the ranks: mod/ranks.lua has the same numbers
+// ---- the ranks: panel.lua has the same numbers
 
 enum { RANKS = 3 };
 static const u8 KILLS_FOR[RANKS] = {3, 8, 15}, BUILT_FOR[RANKS] = {5, 12, 25};
-static const u8 RANK_DAMAGE[RANKS + 1] = {0, 12, 24, 36}, RANK_ARMOUR[RANKS + 1] = {0, 8, 16, 24}, RANK_RATE[RANKS + 1] = {0, 0, 14, 32}, RANK_REPAIR[RANKS + 1] = {0, 0, 0, 30};
+static const u8 RANK_DAMAGE[RANKS + 1] = {0, 12, 24, 36}, RANK_ARMOUR[RANKS + 1] = {0, 8, 16, 24}, RANK_RATE[RANKS + 1] = {0, 0, 14, 32}, RANK_REPAIR[RANKS + 1] = {0, 20, 35, 50};
 static const u8 RANK_BUILDING[RANKS + 1] = {0, 12, 24, 36};
 
 static u32 unit_at(u32 game, i32 unit) { return unit > 0 && unit < (i32)r16(game + G_POOL) ? ref(r32(game + G_UNITS) + U_SIZE * (u32)unit) : 0; }
@@ -162,6 +162,20 @@ static void take_over(u32 game, i32 weapon, const i32 *args) {
 
 // ---- what a rank does each tick
 
+// The Commanders, which a new rank doesn't make whole. The decoys too, as that would tell them from the real ones.
+static i32 is_commander(u32 u) {
+  static const char NAME[4][10] = {"ARMCOM", "CORCOM", "ARMDECOM", "CORDECOM"};
+  u32 def = ref(r32(u + U_DEF));
+  for (i32 i = 0; def && i < 4; i++) {
+    if (is_named(def, NAME[i])) return 1;
+  }
+  return 0;
+}
+static void heal(u32 off, i32 n) {
+  i32 e[6] = {WEAPONS_DAMAGE, (i32)off, (i32)off, n, HEAL, 0};
+  Send(e, sizeof e);
+}
+
 // A builder's work: the engine makes a step on what it builds each tick, and this adds to that, with what it costs.
 // What is sent here takes the place of what the engine and any damage make of the unit in the same tick. So it is done once in
 // WORK_TICKS, for the steps that were made since, and with this tick's own step reckoned in; and the end is left to the engine, which
@@ -201,11 +215,10 @@ static void run_unit(i32 unit, u32 off, u32 u, i32 tick) {
   u32 f = r32(u + U_FLAGS), k;
   if (!(f & ALIVE) || (f & DYING) || r32(u + U_BUILD_LEFT) << 1 || !(k = rank_of(u, unit))) return;
   i32 most = ri(ref(r32(u + U_DEF)) + D_MAX_HEALTH);
-  if (RANK_REPAIR[k] && (tick + unit) % 30 == 0 && (i16)r16(u + U_HEALTH) < most) {
-    i32 n = RANK_REPAIR[k] * most / 4500;
-    i32 e[6] = {WEAPONS_DAMAGE, (i32)off, (i32)off, n > 0 ? n : 1, HEAL, 0};
-    Send(e, sizeof e);
-  }
+  i32 lost = most - (i16)r16(u + U_HEALTH), n = RANK_REPAIR[k] * most / 4500, risen = k > word(SEEN_AT, unit);
+  if (risen) set_word(SEEN_AT, unit, k);
+  if (lost > 0 && risen && !is_commander(u)) heal(off, lost);
+  else if (lost > 0 && (tick + unit) % 30 == 0) heal(off, n > 0 ? n : 1);
   // not in the tick in which Factory roulette does the same for what was rolled, as one would take the place of the other
   if (word(BUILT_AT, unit) && (tick + unit) % WORK_TICKS == WORK_TICKS / 2) run_builder(unit, off, u, RANK_BUILDING[k]);
 }
@@ -227,6 +240,7 @@ EXPORT i32 on_created(i32 hook, const i32 *args, i32 count, const i32 *current, 
   (void)hook, (void)count, (void)current, (void)out;
   if (word(BUILT_AT, args[0])) set_word(BUILT_AT, args[0], 0);
   if (word(LEFT_AT, args[0])) set_word(LEFT_AT, args[0], 0);
+  if (word(SEEN_AT, args[0])) set_word(SEEN_AT, args[0], 0);
   return 0;
 }
 

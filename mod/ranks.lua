@@ -1,6 +1,102 @@
--- Veterans, the player's half: chevrons over the units with a rank, and the rank of the one under the pointer in the bar at the bottom.
+-- Made from ladders.py: by a weapon's ID, its damage and that of the ones which take its place at each rank. For a missile, that to aircraft.
+local DAMAGE = {
+  [16] = {[0] = 8, 12, 18, 28},
+  [18] = {[0] = 11, 18, 18, 28},
+  [20] = {[0] = 60, 85, 135, 220},
+  [21] = {[0] = 70, 85, 135, 220},
+  [26] = {[0] = 180, 250, 360, 540},
+  [38] = {[0] = 97, 130, 190, 280},
+  [40] = {[0] = 310, 450, 650, 1000},
+  [44] = {[0] = 295, 450, 650, 1000},
+  [46] = {[0] = 55, 75, 110, 200},
+  [47] = {[0] = 140, 135, 220, 360},
+  [48] = {[0] = 200, 250, 360, 550},
+  [49] = {[0] = 195, 250, 360, 550},
+  [50] = {[0] = 50, 75, 110, 200},
+  [51] = {[0] = 50, 75, 110, 200},
+  [52] = {[0] = 112, 200, 300, 450},
+  [53] = {[0] = 127, 200, 300, 450},
+  [54] = {[0] = 85, 110, 200, 360},
+  [55] = {[0] = 80, 110, 200, 360},
+  [56] = {[0] = 147, 200, 300, 450},
+  [57] = {[0] = 143, 200, 300, 450},
+  [58] = {[0] = 130, 200, 300, 450},
+  [59] = {[0] = 140, 200, 300, 450},
+  [60] = {[0] = 120, 220, 400, 600},
+  [62] = {[0] = 196, 300, 450, 650},
+  [64] = {[0] = 165, 300, 450, 650},
+  [65] = {[0] = 180, 300, 450, 650},
+  [66] = {[0] = 208, 300, 450, 650},
+  [67] = {[0] = 220, 300, 450, 650},
+  [68] = {[0] = 260, 300, 450, 650},
+  [69] = {[0] = 270, 300, 450, 650},
+  [70] = {[0] = 360, 450, 650, 1000},
+  [71] = {[0] = 320, 450, 650, 1000},
+  [75] = {[0] = 140, 130, 190, 280},
+  [76] = {[0] = 140, 130, 190, 280},
+  [77] = {[0] = 108, 190, 280, 400},
+  [78] = {[0] = 108, 190, 280, 400},
+  [80] = {[0] = 60, 85, 135, 220},
+  [81] = {[0] = 60, 85, 135, 220},
+  [82] = {[0] = 30, 55, 90, 150},
+  [83] = {[0] = 40, 55, 90, 150},
+  [85] = {[0] = 44, 55, 90, 150},
+  [88] = {[0] = 30, 55, 90, 150},
+  [89] = {[0] = 13, 15, 25, 40},
+  [90] = {[0] = 10, 15, 25, 40},
+  [91] = {[0] = 180, 250, 360, 550},
+  [92] = {[0] = 180, 250, 360, 550},
+  [93] = {[0] = 180, 250, 360, 550},
+  [94] = {[0] = 220, 250, 360, 550},
+  [95] = {[0] = 130, 130, 190, 280},
+  [96] = {[0] = 140, 130, 190, 280},
+  [97] = {[0] = 140, 130, 190, 280},
+  [98] = {[0] = 130, 130, 190, 280},
+  [100] = {[0] = 83, 130, 190, 280},
+  [101] = {[0] = 80, 130, 190, 280},
+  [102] = {[0] = 111, 190, 280, 400},
+  [103] = {[0] = 108, 190, 280, 400},
+  [104] = {[0] = 90, 130, 190, 280},
+  [105] = {[0] = 92, 130, 190, 280},
+  [106] = {[0] = 97, 130, 190, 280},
+  [107] = {[0] = 95, 130, 190, 280},
+  [108] = {[0] = 130, 130, 190, 280},
+  [109] = {[0] = 136, 130, 190, 280},
+  [111] = {[0] = 8, 15, 25, 40},
+  [112] = {[0] = 150, 190, 280, 400},
+  [113] = {[0] = 155, 190, 280, 400},
+  [114] = {[0] = 155, 190, 280, 400},
+  [115] = {[0] = 150, 190, 280, 400},
+  [120] = {[0] = 105, 150, 240, 400},
+  [121] = {[0] = 100, 150, 240, 400},
+  [135] = {[0] = 125, 150, 240, 400},
+  [136] = {[0] = 125, 150, 240, 400},
+  [148] = {[0] = 95, 130, 190, 280},
+  [150] = {[0] = 480, 600, 600, 900},
+  [153] = {[0] = 80, 130, 220, 400},
+  [154] = {[0] = 85, 110, 200, 360},
+  [156] = {[0] = 60, 85, 135, 220},
+  [159] = {[0] = 80, 110, 200, 360},
+  [161] = {[0] = 47, 55, 90, 150},
+  [171] = {[0] = 12, 18, 18, 28},
+  [172] = {[0] = 180, 300, 450, 650},
+  [174] = {[0] = 290, 360, 550, 800},
+  [176] = {[0] = 60, 75, 110, 200},
+  [178] = {[0] = 108, 190, 280, 400},
+  [179] = {[0] = 108, 190, 280, 400},
+  [190] = {[0] = 320, 400, 600, 900},
+  [192] = {[0] = 90, 135, 220, 360},
+  [195] = {[0] = 45, 55, 90, 150},
+  [196] = {[0] = 105, 130, 190, 280},
+  [198] = {[0] = 40, 55, 90, 150},
+  [199] = {[0] = 97, 130, 190, 280},
+}
+
+-- Veterans, the player's half: chevrons over the units with a rank, the rank of the one under the pointer in the bar at the bottom,
+-- and there too what its rank gives it, when it is the player's own. build.sh puts DAMAGE, from ladders.py, above this.
 -- The match half (ranks.c) gives the bonuses; the two share the numbers and the list of construction units.
 local KILLS_FOR, BUILT_FOR, RANKS = {3, 8, 15}, {5, 12, 25}, {"Veteran", "Elite", "Heroic"}
+local RANK_DAMAGE, RANK_ARMOUR, RANK_RATE, RANK_REPAIR, RANK_BUILDING = {12, 24, 36}, {8, 16, 24}, {0, 14, 32}, {20, 35, 50}, {12, 24, 36}
 local BUILDER = {}
 for name in ("CK CV CA CS CH CSA ACK ACV ACA ACSUB"):gmatch("%u+") do BUILDER["ARM" .. name], BUILDER["COR" .. name] = true, true end
 
@@ -87,22 +183,61 @@ Client.on("draw", function()
   end
 end)
 
-local function wipe(screenH)
-  Draw.clip(578, screenH - 31, 640, screenH)
+local ROULETTE, TURN_MS = false, 2000  -- Factory roulette has what was rolled in the same place of the bar, so the two take turns
+for i = 1, 65535 do
+  local d = UnitDefs[i]
+  if not d then break end
+  if d.unitname:upper() == "RLROLL1" then ROULETTE = true end
+end
+
+-- Clears a part of the bar at the bottom.
+local function wipe(screenH, x1, y1, x2)
+  Draw.clip(x1, screenH - 32 + y1, x2, screenH)
   Draw.image(bar, 129, screenH - 32)
   Draw.clip()
 end
+local function wipeAll(screenH)
+  wipe(screenH, 196, 18, 308)
+  wipe(screenH, 472, 1, 640)
+end
 
--- The rank of the unit under the pointer, at the right end of the bar, over the words that the game has there.
-local function drawRank(state)
-  local u = View.units({"id", "kills", "building"})
+-- What its rank gives one of the player's units, in three lines.
+local function linesOf(d, rank, builds)
+  local first, second = "Build speed +" .. RANK_BUILDING[rank] .. "%", "Armour +" .. RANK_ARMOUR[rank] .. "%"
+  if not builds then
+    local now, was, told = {}, {}, {}
+    for _, w in ipairs(d.weapons) do
+      if DAMAGE[w] and not told[w] then told[w], now[#now + 1], was[#was + 1] = true, DAMAGE[w][rank], DAMAGE[w][0] end
+    end
+    first = now[1] and ("Damage %s, was %s"):format(table.concat(now, "/"), table.concat(was, "/")) or #d.weapons > 0 and "Damage +" .. RANK_DAMAGE[rank] .. "%" or ""
+    if RANK_RATE[rank] > 0 and #d.weapons > 0 then second = "Rate +" .. RANK_RATE[rank] .. "%  " .. second end
+  end
+  local need = (builds and BUILT_FOR or KILLS_FOR)[rank + 1]
+  local third = ("Repairs %d/s"):format(math.max(1, RANK_REPAIR[rank] * d.health // 4500))
+  return {first, second, need and ("%s  %s at %d"):format(third, RANKS[rank + 1], need) or third}
+end
+
+-- The unit under the pointer, when it has a rank. One of the player's has the rank under its name, over the game's own word for it, and what
+-- the rank gives at the right of the bar. Another's has only the rank, at the right end.
+local function drawRank(ui)
+  local u = View.units({"id", "type", "own", "kills", "building"})
   for i = 1, u.n do
-    if u.id[i] == state.hover and not u.building[i] then
+    if u.id[i] == ui.hover and not u.building[i] then
       local rank, n, builds = rankOf(u.id[i], u.kills[i])
       if rank == 0 then return false end
-      local y, words = state.screenH - 32, {RANKS[rank], ("%d %s"):format(n, builds and "built" or "kills")}
-      wipe(state.screenH)
-      for k, text in ipairs(words) do Draw.text(636 - consoleWidth(text), y + 4 + 13 * (k - 1), text, k == 1 and CREAM or GREY) end
+      local y, count = ui.screenH - 32, ("%d %s"):format(n, builds and "built" or "kills")
+      if u.own[i] then
+        wipe(ui.screenH, 196, 18, 308)
+        local text = count .. " - " .. RANKS[rank]
+        Draw.text(245 - consoleWidth(text) // 2, y + 19, text, CREAM)
+        if not ROULETTE or Client.time() // TURN_MS % 2 == 0 then
+          wipe(ui.screenH, 472, 1, 640)
+          for k, line in ipairs(linesOf(UnitDefs[u.type[i]], rank, builds)) do Draw.text(477, y + ({0, 10, 19})[k], line, GREY) end
+        end
+      else
+        wipe(ui.screenH, 578, 1, 640)
+        for k, text in ipairs({RANKS[rank], count}) do Draw.text(636 - consoleWidth(text), y + 4 + 13 * (k - 1), text, k == 1 and CREAM or GREY) end
+      end
       return true
     end
   end
@@ -118,7 +253,7 @@ Client.on("drawscreen", function()
     named = true
   elseif named then
     -- the game wiped its own words before ours were drawn a last time
-    if not ui.hover then wipe(ui.screenH) end
+    if not ui.hover then wipeAll(ui.screenH) end
     named = false
   end
 end)

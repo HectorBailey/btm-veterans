@@ -1,12 +1,12 @@
 {
   "format": 1,
   "name": "Veterans",
-  "version": "0.2",
+  "version": "0.3",
   "readme": "README.md",
   "requires": {"layout": 1, "hooks": 1, "client_lua": 1},
   "parts": [
-    {"kind": "module", "digest": "32975b382d30b362b02677a584182568a26a6a127a17d030ebd87fff914632ab", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
-    {"kind": "lua", "digest": "dea3a4f5d74f7e0303a6bcff8bfa21a265e84c6b69b95afbdbabc722f2e362c9", "name": "ranks.lua", "synced": false},
+    {"kind": "module", "digest": "bc948918d0888454fe4d6554556f2658e6c9abc1affa15f0f11a9c3f2df6c1a1", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
+    {"kind": "lua", "digest": "53e510b7cc519c5ad5567b39a2e227b0c81fdd565d4d39fcc56d21ca3cd613c2", "name": "ranks.lua", "synced": false},
     {"kind": "data", "digest": "7785dab61b83c299276b93e8352036b0091e869b2b2f6015ef523995385c32f2", "path": "weapons/veterans.tdf"}
   ],
   "hooks": [
@@ -19,5 +19,5 @@
     {"hook": "ProjectileCreated", "part": "ranks.wasm", "export": "on_shot"}
   ],
   "sends": [2, 256, 266, 364, 65537, 65538],
-  "store": 65536
+  "store": 90112
 }
