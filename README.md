@@ -1,0 +1,39 @@
+# Veterans
+
+A mod for Total Annihilation, played with [btm](https://github.com/ozgb/btm) 0.5.1 or later: units earn ranks for their kills, shown as
+chevrons, and a rank brings a better weapon that you can see. Everyone in a match needs the same version. It holds none of the game's files.
+
+| Rank | Kills | Buildings, for a construction unit | Bonus |
+| --- | --- | --- | --- |
+| Veteran | 3 | 5 | a better weapon, +8% armour; +12% build speed |
+| Elite | 8 | 12 | a better one, +16% armour, +14% fire rate; +24% build speed |
+| Heroic | 15 | 25 | the best, +24% armour, +32% fire rate, repairs itself; +36% build speed |
+
+Damage of a shot, plain and at each rank:
+
+| | Plain | Veteran | Elite | Heroic |
+| --- | --- | --- | --- | --- |
+| Thud, Hammer | 80, 85 | 110 | 200 | 360, a Guardian's |
+| Bulldog, Reaper, artillery | 130 to 147 | 200 | 300 | 450 |
+| Guardian, Punisher | 360, 320 | 450 | 650 | 1000, bursting as a Bertha's |
+| Light laser tower | 60, red | 85, lime | 135, green | 220, blue |
+| Heavy laser tower | 180, green | 250, pale green | 360, blue | 550, white and blue |
+| Peewee, Flash | 8 | 12 | 18 | 28 |
+| Rocko, Storm | 105, 100 | 150 | 240 | 400 |
+
+`ladders.py` has them all. Range stays the unit's own. Torpedoes, bombs, flames, flak, vertical rockets, the D-gun and the biggest guns
+(Annihilator, Bertha) have no better weapon: those units do +12, +24 and +36% damage. The ranks replace the game's own hidden bonus every 5
+kills, though the bar at the bottom still has its word "Veteran".
+
+It goes with other mods. With Factory roulette, which needs to be 0.12.0 or later as older ones have these ranks themselves, load this one last.
+
+## How it works
+
+- `ranks.c` is the match's half. When a veteran's shot leaves its gun (btm's `ProjectileCreated`), a better weapon's shot is spawned in its
+  place and gets its path, target and owner; then the unit's own ends. So the unit aims, and pays, as ever.
+- `ladders.py` writes the weapons (`mod/weapons/veterans.tdf`, IDs the game doesn't use) and which takes the place of which.
+- `mod/ranks.lua` draws the chevrons. It counts what builders finish by watching them, so helpers on one building may show a rank early.
+
+`build.sh` needs LLVM 22, wasm-tools 1.262.0, uv, a btm checkout and `../btm-factory-roulette` (its reader of the game's files). `./play.sh --fullscreen`
+builds the mod and starts btm. `tests/run.sh` plays a match with no window: `LUA=ladder SCENARIO=net` says each rank's weapon and hits,
+`LUA=builder SCENARIO=builder FRAMES=24000` the build times. `tests/two_players.sh` looks for desyncs.

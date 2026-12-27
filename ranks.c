@@ -1,6 +1,6 @@
 // Veterans, the synced half: a btm handler module (btm's specs/hooks.md). Units gain three ranks for their kills, and construction
-// units for what they finish, in place of the game's own hidden veteran bonus. Integers only where the engine's are, so every machine
-// computes the same. Taken from the Factory roulette mod (../btm-factory-roulette), which has the same ranks: with it loaded, this does nothing.
+// units for what they finish, in place of the game's own hidden veteran bonus. A rank also brings a better weapon (ladders.py). Integers only where the engine's are, so every machine
+// computes the same. It goes with other mods, as Factory roulette: what they and this do to a unit adds up.
 typedef int i32;
 typedef unsigned u32;
 typedef short i16;
@@ -34,26 +34,31 @@ void *memcpy(void *restrict to, const void *restrict from, unsigned long n) {
 }
 
 // Field offsets: btm's core/src/play/layout_gen.rs.
-enum { G_POOL = 82769, G_UNITS = 82775, G_DEF_COUNT = 82831, G_DEFS = 82843 };
-enum { U_SIZE = 280, U_LIST = 92, U_DEF = 146, U_TYPE = 166, U_KILLS = 184, U_PLAYER = 255, U_BUILD_LEFT = 260, U_HEALTH = 264, U_FLAGS = 272 };
+enum { G_WEAPONS = 11507, G_PROJECTILE_COUNT = 82419, G_PROJECTILES = 82423, G_TICKS = 232007, G_POOL = 82769, G_UNITS = 82775 };
+enum { U_SIZE = 280, U_WEAPONS = 4, U_LIST = 92, U_DEF = 146, U_TYPE = 166, U_KILLS = 184, U_PLAYER = 255, U_BUILD_LEFT = 260, U_HEALTH = 264, U_FLAGS = 272 };
 enum { ALIVE = 1 << 28, DYING = 1 << 14 };
-enum { D_SIZE = 585, D_UNITNAME = 32, D_ENERGY = 390, D_METAL = 394, D_BUILDTIME = 490, D_MAX_HEALTH = 506, D_BUILD_RATE = 510 };
+enum { D_UNITNAME = 32, D_ENERGY = 390, D_METAL = 394, D_BUILDTIME = 490, D_MAX_HEALTH = 506, D_BUILD_RATE = 510 };
 enum { O_TARGET = 22 };
-enum { ECONOMY_REQUEST = 2, WEAPONS_DAMAGE = 256, UNITS_SET_BUILD_STATE = 364 };
+enum { S_SIZE = 28, S_WEAPON = 12, W_SIZE = 277 };  // a unit's weapon slot, and a weapon
+enum { S_SHOT = 107, S_POS = 4, S_VELOCITY = 28, S_AIM = 40, S_TIME = 70, S_TARGET = 78, S_ATTACKER = 82, S_ACTIVE = 96 };  // a projectile
+enum { ECONOMY_REQUEST = 2, WEAPONS_DAMAGE = 256, WEAPONS_SPAWN = 266, UNITS_SET_BUILD_STATE = 364, WEAPONS_SET_PROJECTILE = 65537, WEAPONS_END_PROJECTILE = 65538 };
 enum { PARALYSE = 2, UNMAKE = 9, HEAL = 10 };
 
-// ---- the store: a word for each unit number. Number 0 is no unit's, so its first word says whether the mod is at work
+// ---- the store: a word for each unit number
 
-enum { NUMBERS = 6144, BUILT_AT = 0, LEFT_AT = 4 * NUMBERS, STORE = 8 * NUMBERS };
-_Static_assert(STORE == 49152, "mod.json has the store's size");
-enum { UNKNOWN, AT_WORK, STANDS_DOWN };
-
+// A shot that is to be changed, from when its better one is asked for until that one is there.
+typedef struct {
+  i32 weapon, shot, x, y, z;  // the better weapon, 0 for a free place; the number of the unit's own shot, and where it is in whole units
+  i32 owner, target, velocity[3], aim[3], ticks, tick;
+  i32 spare;
+} Change;
+enum { CHANGES = 256 };  // the game has room for 300 shots
+enum { NUMBERS = 6144, BUILT_AT = 0, LEFT_AT = 4 * NUMBERS, CHANGES_AT = 8 * NUMBERS, STORE = CHANGES_AT + CHANGES * sizeof(Change) };
+_Static_assert(sizeof(Change) == 64 && STORE == 65536, "mod.json has the store's size");
 static u32 word(i32 at, i32 unit) { return unit > 0 && unit < NUMBERS ? r32(Store(Self()) + (u32)at + 4 * (u32)unit) : 0; }
 static void set_word(i32 at, i32 unit, u32 v) {
   if (unit > 0 && unit < NUMBERS) StoreWrite(at + 4 * unit, &v, 4);
 }
-static u32 state(void) { return r32(Store(Self())); }
-
 // ---- the unit types, by name
 
 static i32 is_named(u32 def, const char *name) {
@@ -64,14 +69,6 @@ static i32 is_named(u32 def, const char *name) {
     if (!c) return 1;
   }
 }
-static i32 has_type(u32 game, const char *name) {
-  u32 defs = ref(r32(game + G_DEFS));
-  for (u32 t = 1, n = r32(game + G_DEF_COUNT); t < n; t++) {
-    if (is_named(defs + D_SIZE * t, name)) return 1;
-  }
-  return 0;
-}
-
 // The construction units, which rank by what they finish. mod/ranks.lua has the same list.
 enum { BUILDERS = 20 };
 static const char BUILDER[BUILDERS][10] = {"ARMCK", "ARMCV", "ARMCA", "ARMCS", "ARMCH", "ARMCSA", "ARMACK", "ARMACV", "ARMACA", "ARMACSUB",
@@ -95,13 +92,73 @@ static u32 unit_at(u32 game, i32 unit) { return unit > 0 && unit < (i32)r16(game
 
 // Only a construction unit has a count of what it built, and it has no weapon to kill with.
 static u32 rank_of(u32 u, i32 unit) {
-  if (!u || state() != AT_WORK) return 0;
+  if (!u) return 0;
   u32 built = word(BUILT_AT, unit), n = built ? built : r16(u + U_KILLS), rank = 0;
   const u8 *need = built ? BUILT_FOR : KILLS_FOR;
   while (rank < RANKS && n >= need[rank]) rank++;
   return rank;
 }
 static u32 rank(i32 unit) { return rank_of(unit_at(*(volatile u32 *)&g_game, unit), unit); }
+
+// ---- better weapons
+
+#include "work/ladders.h"
+
+// Whether one of a unit's weapons gets better with its rank: its shots then hurt more by themselves.
+static i32 has_ladder(u32 game, u32 u) {
+  for (u32 i = 0; i < 3; i++) {
+    u32 w = ref(r32(u + U_WEAPONS + S_SIZE * i + S_WEAPON)), id = (w - game - G_WEAPONS) / W_SIZE;
+    if (w && id < 256 && LADDER[id][0]) return 1;
+  }
+  return 0;
+}
+
+// A veteran's shot has left its gun: a better one is asked for in the same place, which on_shot hears of in the same tick, before
+// either has moved. The unit's own is only ended then, so that no shot is lost when the game has no room for one more.
+static void change_shot(u32 game, i32 unit, u32 weapon, const i32 *args) {
+  u32 u = unit_at(game, unit), k = weapon < 256 && LADDER[weapon][0] ? rank_of(u, unit) : 0;
+  if (!k) return;
+  u32 off = r32(game + G_UNITS) + U_SIZE * (u32)unit, shots = ref(r32(game + G_PROJECTILES)), type = game + G_WEAPONS + W_SIZE * weapon;
+  for (i32 i = ri(game + G_PROJECTILE_COUNT) - 1; i >= 0; i--) {
+    u32 s = shots + S_SHOT * (u32)i;
+    if (r32(s + S_ATTACKER) != off || r16(s + S_ACTIVE) || ref(r32(s)) != type) continue;
+    if (ri(s + S_POS) >> 16 != args[4] || ri(s + S_POS + 4) >> 16 != args[5] || ri(s + S_POS + 8) >> 16 != args[6]) continue;
+    i32 now = ri(game + G_TICKS), at = 0;
+    const Change *all = (const Change *)(Store(Self()) + CHANGES_AT);
+    while (at < CHANGES && all[at].weapon && all[at].tick == now) at++;
+    if (at == CHANGES) return;
+    u32 target = r32(s + S_TARGET);
+    Change c = {LADDER[weapon][k - 1], args[3], args[4], args[5], args[6], unit, target ? (i32)((target - r32(game + G_UNITS)) / U_SIZE) : 0,
+                {ri(s + S_VELOCITY), ri(s + S_VELOCITY + 4), ri(s + S_VELOCITY + 8)}, {ri(s + S_AIM), ri(s + S_AIM + 4), ri(s + S_AIM + 8)}, ri(s + S_TIME) - now, now, 0};
+    StoreWrite(CHANGES_AT + at * (i32)sizeof c, &c, sizeof c);
+    i32 e[10] = {WEAPONS_SPAWN, 0, c.weapon, ri(s + S_POS), ri(s + S_POS + 4), ri(s + S_POS + 8), c.velocity[0], c.velocity[1], c.velocity[2], 0};
+    Send(e, sizeof e);
+    return;
+  }
+}
+
+// The better shot is there: it gets the path, the time and the owner of the unit's own, which ends.
+static void take_over(u32 game, i32 weapon, const i32 *args) {
+  const Change *all = (const Change *)(Store(Self()) + CHANGES_AT);
+  i32 now = ri(game + G_TICKS), none = 0;
+  for (i32 i = 0; i < CHANGES; i++) {
+    const Change c = all[i];
+    if (c.weapon != weapon || c.tick != now || c.x != args[4] || c.y != args[5] || c.z != args[6]) continue;
+    enum { VELOCITY = 2, TARGET = 4, AIM = 8, TIME = 16, OWNER = 32 };
+    i32 time = c.ticks > 0 ? TIME : 0;  // a shell flies until it lands, and has none
+    i32 e[16] = {WEAPONS_SET_PROJECTILE, 0, args[3], VELOCITY | AIM | time, 0, 0, 0, c.velocity[0], c.velocity[1], c.velocity[2], 0, c.aim[0], c.aim[1], c.aim[2], c.ticks, 0};
+    Send(e, sizeof e);
+    // each by itself, as one that died in this tick would have the rest refused
+    e[3] = OWNER, e[15] = c.owner;
+    Send(e, sizeof e);
+    e[3] = TARGET, e[10] = c.target;
+    if (c.target) Send(e, sizeof e);
+    i32 end[4] = {WEAPONS_END_PROJECTILE, 0, c.shot, 0};
+    Send(end, sizeof end);
+    StoreWrite(CHANGES_AT + i * (i32)sizeof c, &none, 4);
+    return;
+  }
+}
 
 // ---- what a rank does each tick
 
@@ -149,7 +206,8 @@ static void run_unit(i32 unit, u32 off, u32 u, i32 tick) {
     i32 e[6] = {WEAPONS_DAMAGE, (i32)off, (i32)off, n > 0 ? n : 1, HEAL, 0};
     Send(e, sizeof e);
   }
-  if (word(BUILT_AT, unit) && (tick + unit) % WORK_TICKS == 0) run_builder(unit, off, u, RANK_BUILDING[k]);
+  // not in the tick in which Factory roulette does the same for what was rolled, as one would take the place of the other
+  if (word(BUILT_AT, unit) && (tick + unit) % WORK_TICKS == WORK_TICKS / 2) run_builder(unit, off, u, RANK_BUILDING[k]);
 }
 
 // ---- the hooks
@@ -157,12 +215,6 @@ static void run_unit(i32 unit, u32 off, u32 u, i32 tick) {
 EXPORT i32 on_frame(i32 hook, const i32 *args, i32 count, const i32 *current, i32 *out) {
   (void)hook, (void)count, (void)current, (void)out;
   u32 game = *(volatile u32 *)&g_game, units = r32(game + G_UNITS), pool = r16(game + G_POOL);
-  if (state() == UNKNOWN) {
-    // Factory roulette's own unit type, and its ranks: the two would add up
-    u32 now = has_type(game, "RLROLL1") ? STANDS_DOWN : AT_WORK;
-    StoreWrite(0, &now, 4);
-  }
-  if (state() != AT_WORK) return 0;
   for (u32 k = 1; k < pool; k++) {
     u32 off = units + U_SIZE * k, u = ref(off);
     if (r16(u + U_TYPE)) run_unit((i32)k, off, u, args[0]);
@@ -181,7 +233,15 @@ EXPORT i32 on_created(i32 hook, const i32 *args, i32 count, const i32 *current, 
 EXPORT i32 on_finished(i32 hook, const i32 *args, i32 count, const i32 *current, i32 *out) {
   (void)hook, (void)count, (void)current, (void)out;
   u32 by = unit_at(*(volatile u32 *)&g_game, args[3]);
-  if (state() == AT_WORK && by && is_builder(by)) set_word(BUILT_AT, args[3], word(BUILT_AT, args[3]) + 1);
+  if (by && is_builder(by)) set_word(BUILT_AT, args[3], word(BUILT_AT, args[3]) + 1);
+  return 0;
+}
+
+EXPORT i32 on_shot(i32 hook, const i32 *args, i32 count, const i32 *current, i32 *out) {
+  (void)hook, (void)count, (void)current, (void)out;
+  u32 game = *(volatile u32 *)&g_game;
+  if (args[0] > 0) change_shot(game, args[0], (u32)args[1], args);
+  else take_over(game, args[1], args);
   return 0;
 }
 
@@ -190,7 +250,9 @@ enum { DEATH = 30000 };  // a damage of this or more is a death that the engine 
 EXPORT i32 on_damage(i32 hook, const i32 *args, i32 count, const i32 *current, i32 *out) {
   (void)hook, (void)count;
   if (args[3] == PARALYSE || args[3] == HEAL || args[3] == UNMAKE || current[0] >= DEATH || current[0] <= 0) return 0;
-  i32 more = 100 + RANK_DAMAGE[rank(args[2])], armour = 100 + RANK_ARMOUR[rank(args[0])];
+  u32 game = *(volatile u32 *)&g_game, by = rank(args[2]);
+  // the rank of one with a better weapon is in what that weapon does
+  i32 more = by && !has_ladder(game, unit_at(game, args[2])) ? 100 + RANK_DAMAGE[by] : 100, armour = 100 + RANK_ARMOUR[rank(args[0])];
   if (more == 100 && armour == 100) return 0;
   i32 d = (current[0] * more + 50) / 100;
   d = (d * 100 + armour / 2) / armour;
@@ -198,11 +260,14 @@ EXPORT i32 on_damage(i32 hook, const i32 *args, i32 count, const i32 *current, i
   return 0;
 }
 
-// The ranks stand in for the game's own veterans, a level every 5 kills. A faster weapon uses one of its levels, which takes 6% off the reload.
+// The ranks stand in for the game's own veterans, a level every 5 kills. A faster weapon uses its levels, each of which takes 6% off the
+// reload. Only the game's own share is taken out of the level: the rest is another mod's.
 EXPORT i32 on_level(i32 hook, const i32 *args, i32 count, const i32 *current, i32 *out) {
-  (void)hook, (void)count, (void)current;
-  if (state() != AT_WORK) return 0;
-  if (args[1] == 0 || args[1] == 1) out[0] = 0;
-  if (args[1] == 2) out[0] = ((100 - 10000 / (100 + RANK_RATE[rank(args[0])])) + 3) / 6;
+  (void)hook, (void)count;
+  u32 u = unit_at(*(volatile u32 *)&g_game, args[0]);
+  if (args[1] < 0 || args[1] > 2 || !u) return 0;
+  i32 own = (i32)(r16(u + U_KILLS) / 5), level = current[0] - (own > 5 ? 5 : own);
+  if (args[1] == 2) level += ((100 - 10000 / (100 + RANK_RATE[rank_of(u, args[0])])) + 3) / 6;
+  out[0] = level < 0 ? 0 : args[1] == 2 && level > 16 ? 16 : level;
   return 0;
 }

@@ -1,11 +1,12 @@
 {
   "format": 1,
   "name": "Veterans",
-  "version": "0.1",
+  "version": "0.2",
   "requires": {"layout": 1, "hooks": 1, "client_lua": 1},
   "parts": [
-    {"kind": "module", "digest": "a77c1791b71c8458a53f43ca6bb0b9a6955ac89eb6f604622fb18afef1106beb", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
-    {"kind": "lua", "digest": "ab2553e0b5799e76eba74a7291ca8b24a80911763a4c9af786d33845fdf26404", "name": "ranks.lua", "synced": false}
+    {"kind": "module", "digest": "32975b382d30b362b02677a584182568a26a6a127a17d030ebd87fff914632ab", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
+    {"kind": "lua", "digest": "dea3a4f5d74f7e0303a6bcff8bfa21a265e84c6b69b95afbdbabc722f2e362c9", "name": "ranks.lua", "synced": false},
+    {"kind": "data", "digest": "7785dab61b83c299276b93e8352036b0091e869b2b2f6015ef523995385c32f2", "path": "weapons/veterans.tdf"}
   ],
   "hooks": [
     {"hook": "GameFrame", "part": "ranks.wasm", "export": "on_frame"},
@@ -13,8 +14,9 @@
     {"hook": "UnitDestroyed", "part": "ranks.wasm", "export": "on_created"},
     {"hook": "UnitFinished", "part": "ranks.wasm", "export": "on_finished"},
     {"hook": "DamageAmount", "part": "ranks.wasm", "export": "on_damage"},
-    {"hook": "VeterancyLevel", "part": "ranks.wasm", "export": "on_level"}
+    {"hook": "VeterancyLevel", "part": "ranks.wasm", "export": "on_level"},
+    {"hook": "ProjectileCreated", "part": "ranks.wasm", "export": "on_shot"}
   ],
-  "sends": [2, 256, 364],
-  "store": 49152
+  "sends": [2, 256, 266, 364, 65537, 65538],
+  "store": 65536
 }

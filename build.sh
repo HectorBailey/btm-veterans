@@ -9,9 +9,10 @@ LLVM=${LLVM:-$HOME/.local/opt/llvm-22.1.8/bin}
 export WASM_TOOLS
 STORE=${STORE:-$HOME/.local/share/btm/store}
 mkdir -p work
+uv run -q --no-project python ladders.py
 "$LLVM/clang" --target=wasm32-unknown-unknown -mcpu=mvp -msign-ext -mmutable-globals -O2 -fPIC -fvisibility=hidden -ffreestanding -fno-builtin -nostdlib \
   -Wall -Wextra -Werror -Wno-int-to-pointer-cast -Wno-pointer-to-int-cast -c ranks.c -o work/ranks.o
-"$LLVM/wasm-ld" --experimental-pic -shared --no-entry --gc-sections --strip-all --export=on_frame --export=on_created --export=on_finished --export=on_damage --export=on_level \
+"$LLVM/wasm-ld" --experimental-pic -shared --no-entry --gc-sections --strip-all --export=on_frame --export=on_created --export=on_finished --export=on_damage --export=on_level --export=on_shot \
   --export=g_game --export=g_simGlobals --export=g_extTdf --export=g_blockBase --export=g_modRegion work/ranks.o -o work/linked.wasm
 "$WASM_TOOLS" strip -a work/linked.wasm -o work/stripped.wasm
 uv run -q --no-project python -I "$BTM/tools/wasm_nan.py" work/stripped.wasm -o work/nan.wasm

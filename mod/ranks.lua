@@ -1,11 +1,5 @@
 -- Veterans, the player's half: chevrons over the units with a rank, and the rank of the one under the pointer in the bar at the bottom.
 -- The match half (ranks.c) gives the bonuses; the two share the numbers and the list of construction units.
-for i = 1, 65535 do
-  local d = UnitDefs[i]
-  if not d then break end
-  if d.unitname:upper() == "RLROLL1" then return end  -- Factory roulette is loaded, and has these ranks itself
-end
-
 local KILLS_FOR, BUILT_FOR, RANKS = {3, 8, 15}, {5, 12, 25}, {"Veteran", "Elite", "Heroic"}
 local BUILDER = {}
 for name in ("CK CV CA CS CH CSA ACK ACV ACA ACSUB"):gmatch("%u+") do BUILDER["ARM" .. name], BUILDER["COR" .. name] = true, true end
