@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Veterans",
-  "version": "0.4",
+  "version": "0.4.1",
   "readme": "README.md",
   "requires": {"layout": 1, "hooks": 1, "client_lua": 1},
   "parts": [
