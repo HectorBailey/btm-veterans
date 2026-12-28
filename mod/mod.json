@@ -5,7 +5,7 @@
   "readme": "README.md",
   "requires": {"layout": 1, "hooks": 1, "client_lua": 1},
   "parts": [
-    {"kind": "module", "digest": "bc948918d0888454fe4d6554556f2658e6c9abc1affa15f0f11a9c3f2df6c1a1", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
+    {"kind": "module", "digest": "90018dff5b05491d25ef84a0b26ea2b855868988da5fd0d6aea0209130e9ee9b", "name": "ranks.wasm", "fuel_budget": 8000000, "imports": ["Send", "Self", "Store", "StoreWrite"]},
     {"kind": "lua", "digest": "2987fec9e52ca495b70bddb34f4d1c55a4056c568c5c982c32888ae1df7268a7", "name": "ranks.lua", "synced": false},
     {"kind": "data", "digest": "7785dab61b83c299276b93e8352036b0091e869b2b2f6015ef523995385c32f2", "path": "weapons/veterans.tdf"},
     {"kind": "data", "digest": "713e8ac5e32291ad4543118a154a2aeaaf3736491f4c7e76895f8ee9cefd03ed", "path": "veterans/dink1.wav", "synced": false},
@@ -22,5 +22,5 @@
     {"hook": "ProjectileCreated", "part": "ranks.wasm", "export": "on_shot"}
   ],
   "sends": [2, 256, 266, 364, 65537, 65538],
-  "store": 90112
+  "store": 401152
 }

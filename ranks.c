@@ -53,8 +53,9 @@ typedef struct {
   i32 spare;
 } Change;
 enum { CHANGES = 256 };  // the game has room for 300 shots
-enum { NUMBERS = 6144, BUILT_AT = 0, LEFT_AT = 4 * NUMBERS, SEEN_AT = 8 * NUMBERS, CHANGES_AT = 12 * NUMBERS, STORE = CHANGES_AT + CHANGES * sizeof(Change) };
-_Static_assert(sizeof(Change) == 64 && STORE == 90112, "mod.json has the store's size");
+// Every unit number there can be: 10 players of 3200 units, the most that btm lets a mod raise the unit limit to.
+enum { NUMBERS = 32064, BUILT_AT = 0, LEFT_AT = 4 * NUMBERS, SEEN_AT = 8 * NUMBERS, CHANGES_AT = 12 * NUMBERS, STORE = CHANGES_AT + CHANGES * sizeof(Change) };
+_Static_assert(sizeof(Change) == 64 && STORE == 401152, "mod.json has the store's size");
 static u32 word(i32 at, i32 unit) { return unit > 0 && unit < NUMBERS ? r32(Store(Self()) + (u32)at + 4 * (u32)unit) : 0; }
 static void set_word(i32 at, i32 unit, u32 v) {
   if (unit > 0 && unit < NUMBERS) StoreWrite(at + 4 * unit, &v, 4);
@@ -215,7 +216,7 @@ static void run_unit(i32 unit, u32 off, u32 u, i32 tick) {
   u32 f = r32(u + U_FLAGS), k;
   if (!(f & ALIVE) || (f & DYING) || r32(u + U_BUILD_LEFT) << 1 || !(k = rank_of(u, unit))) return;
   i32 most = ri(ref(r32(u + U_DEF)) + D_MAX_HEALTH);
-  i32 lost = most - (i16)r16(u + U_HEALTH), n = RANK_REPAIR[k] * most / 4500, risen = k > word(SEEN_AT, unit);
+  i32 lost = most - (i16)r16(u + U_HEALTH), n = RANK_REPAIR[k] * most / 4500, risen = unit < NUMBERS && k > word(SEEN_AT, unit);  // a rank that can't be kept would be new in every tick
   if (risen) set_word(SEEN_AT, unit, k);
   if (lost > 0 && risen && !is_commander(u)) heal(off, lost);
   else if (lost > 0 && (tick + unit) % 30 == 0) heal(off, n > 0 ? n : 1);
